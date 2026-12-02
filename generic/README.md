@@ -46,11 +46,33 @@ The Soong build (`../Android.bp`) is unchanged and remains the platform
 
 ## Build
 
-Requires JDK 21 and Android SDK platform 35 + build-tools 35.0.0.
+Requires JDK 21 and Android SDK platform 35 + build-tools 35.0.0
+(Gradle 8.10.2 was used for the first verified build).
 
 ```
-cd generic
-ANDROID_HOME=~/android-sdk JAVA_HOME=<jdk21> gradle :assembleDebug
+cd <repo root>
+JAVA_HOME=/usr/lib/jvm/java-21-openjdk ANDROID_HOME=~/android-sdk \
+  gradle -p generic assembleDebug --console=plain
 ```
 
-Output: `build/outputs/apk/debug/generic-debug.apk` (debug-signed).
+Output: `generic/build/outputs/apk/debug/acreetion-launcher-generic-debug.apk`
+(debug-signed; signing with the F-Droid repo key is a later phase).
+Verified 2026-12-01: clean build succeeds end to end (~32 s on an
+8-core PC) and produces a 20,523,923-byte APK, package
+`org.acreetion.launcher`, minSdk 31 / targetSdk 35, with the five
+signature permissions stripped.
+
+Notes:
+- After moving or renaming source sets, run `gradle -p generic clean`
+  once: kapt's incremental stub cache otherwise goes stale and Java
+  files that statically import Kotlin object members fail with
+  "static import only from classes and interfaces".
+- Two shared sources are replaced by overlay copies in
+  `src/main/java` (same class names, one hidden-API call swapped for
+  its public equivalent each; see the file headers):
+  `DefaultAppSearchAlgorithm` and Trust's `LoadTrustComponentsTask`.
+  `prepareSharedSrc` copies `../src` to `gen/shared-src` without them.
+- Library sources that exist only in a full Android tree are vendored
+  unmodified under `vendor/` (IconLoaderLib, animationlib, PluginCoreLib;
+  see `vendor/README.md`), with thin `R` alias classes in the overlay
+  forwarding to the app R.
