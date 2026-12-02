@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Acreetion Launcher -- GENERIC variant manifest.
+  Acreetion Launcher GENERIC variant manifest.
 
   Derived from ../AndroidManifest.xml + ../AndroidManifest-common.xml (the
   Soong "Trebuchet" module's merged manifest), with these generic changes:
