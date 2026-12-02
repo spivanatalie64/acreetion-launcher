@@ -71,7 +71,8 @@ android {
                     '../compose/facade/disabled',
                     '../tests/multivalentTests/shared',
             ]
-            res.srcDirs = ['src/main/res', '../res']
+            // res is wired through the prepareMergedRes task below (a plain
+            // multi-dir res set errors out on duplicate file resources).
             proto {
                 srcDir '../protos'
                 srcDir '../protos_overrides'
@@ -96,6 +97,24 @@ android {
         resources {
             excludes += ['META-INF/LICENSE*', 'META-INF/NOTICE*', 'META-INF/*.version']
         }
+    }
+}
+
+// Merge ../res with the generic overlay res (src/main/res) into one res
+// dir; overlay files win. This is how the cleaned default workspaces
+// replace the LineageOS-populated ones without touching ../res.
+def mergedResDir = layout.buildDirectory.dir('merged-res')
+tasks.register('prepareMergedRes', Sync) {
+    from '../res'
+    from('src/main/res') {
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    }
+    into mergedResDir
+}
+android.sourceSets.main.res.srcDirs = [mergedResDir]
+tasks.configureEach { t ->
+    if (t.name.startsWith('merge') && t.name.endsWith('Resources')) {
+        t.dependsOn 'prepareMergedRes'
     }
 }
 
