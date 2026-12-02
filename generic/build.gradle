@@ -102,19 +102,24 @@ android {
     }
 }
 
-// Merge ../res with the generic overlay res (src/main/res) into one res
-// dir; overlay files win. This is how the cleaned default workspaces
-// replace the LineageOS-populated ones without touching ../res.
+// Merge the launcher res/, the vendored IconLoaderLib res/ and the
+// generic overlay res (src/main/res) into one res dir, in increasing
+// priority (iconloader < launcher < overlay). This is how the cleaned
+// default workspaces replace the LineageOS-populated ones without
+// touching ../res. A plain file copy would clobber same-named values
+// files, so tools/merge_res.py does the merge: file resources overwrite
+// by priority, values XML merges element-wise.
 def mergedResDir = layout.buildDirectory.dir('merged-res')
-tasks.register('prepareMergedRes', Sync) {
-    from '../res'
-    from('vendor/iconloaderlib/res') {
-        duplicatesStrategy = DuplicatesStrategy.INCLUDE
-    }
-    from('src/main/res') {
-        duplicatesStrategy = DuplicatesStrategy.INCLUDE
-    }
-    into mergedResDir
+tasks.register('prepareMergedRes', Exec) {
+    inputs.dir '../res'
+    inputs.dir 'vendor/iconloaderlib/res'
+    inputs.dir 'src/main/res'
+    outputs.dir mergedResDir
+    commandLine 'python3', "${projectDir}/tools/merge_res.py",
+            mergedResDir.get().asFile.absolutePath,
+            "${projectDir}/vendor/iconloaderlib/res",
+            "${projectDir}/../res",
+            "${projectDir}/src/main/res"
 }
 android.sourceSets.main.res.srcDirs = [mergedResDir]
 // Every AGP task hangs off preBuild, so this orders prepareMergedRes
