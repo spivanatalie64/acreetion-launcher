@@ -17,6 +17,14 @@ public final class Flags {
         return false;
     }
 
+    public static boolean enableBubbleAnything() {
+        return false;
+    }
+
+    public static boolean enableRetrievableBubbles() {
+        return false;
+    }
+
     public static boolean enableBubbleBar() {
         return false;
     }

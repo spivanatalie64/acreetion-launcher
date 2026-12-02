@@ -16,19 +16,11 @@ public final class Flags {
         return false;
     }
 
-    public static boolean enableBubbleAnything() {
-        return false;
-    }
-
     public static boolean enableDesktopWindowingMode() {
         return false;
     }
 
     public static boolean enableDesktopWindowingWallpaperActivity() {
-        return false;
-    }
-
-    public static boolean enableRetrievableBubbles() {
         return false;
     }
 }
