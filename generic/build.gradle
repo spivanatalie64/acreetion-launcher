@@ -112,11 +112,10 @@ tasks.register('prepareMergedRes', Sync) {
     into mergedResDir
 }
 android.sourceSets.main.res.srcDirs = [mergedResDir]
-tasks.configureEach { t ->
-    if (t.name != 'prepareMergedRes'
-            && (t.name.contains('Resources') || t.name.contains('SourceSetPaths'))) {
-        t.dependsOn 'prepareMergedRes'
-    }
+// Every AGP task hangs off preBuild, so this orders prepareMergedRes
+// before all resource consumers (merge/generate/process/extractDeepLinks).
+tasks.named('preBuild') {
+    dependsOn 'prepareMergedRes'
 }
 
 protobuf {
