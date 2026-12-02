@@ -26,7 +26,7 @@ plugins {
     id 'com.google.protobuf' version '0.9.4'
 }
 
-def sharedSrcDir = layout.buildDirectory.dir('shared-src')
+def sharedSrcDir = layout.projectDirectory.dir('gen/shared-src')
 
 android {
     // R / BuildConfig namespace stays com.android.launcher3 (all sources
@@ -69,7 +69,7 @@ android {
                     'vendor/iconloaderlib/src',
                     'vendor/animationlib/src',
                     'vendor/plugincore/src',
-                    'build/shared-src',
+                    'gen/shared-src',
                     '../src_no_quickstep',
                     '../src_plugins',
                     '../compose/facade/core',
