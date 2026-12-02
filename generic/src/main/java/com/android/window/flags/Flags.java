@@ -2,8 +2,8 @@
  * Acreetion Launcher -- generic variant overlay.
  *
  * Frozen stub of the framework window aconfig flags class (audit item #10).
- * Only predictiveBackThreeButtonNav() is referenced by the non-quickstep
- * sources; it returns the aconfig default (disabled).
+ * Covers every method the non-quickstep sources reference; all return the
+ * aconfig default (disabled).
  */
 
 package com.android.window.flags;
@@ -13,6 +13,22 @@ public final class Flags {
     private Flags() {}
 
     public static boolean predictiveBackThreeButtonNav() {
+        return false;
+    }
+
+    public static boolean enableBubbleAnything() {
+        return false;
+    }
+
+    public static boolean enableDesktopWindowingMode() {
+        return false;
+    }
+
+    public static boolean enableDesktopWindowingWallpaperActivity() {
+        return false;
+    }
+
+    public static boolean enableRetrievableBubbles() {
         return false;
     }
 }

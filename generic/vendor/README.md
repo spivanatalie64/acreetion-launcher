@@ -18,6 +18,15 @@ and never sees this directory.
 - Note: `src_full_lib/` (IconFactory, SimpleIconCache) was not vendored;
   nothing in the non-quickstep sources references it.
 
+## animationlib/
+
+- Source: LineageOS `android_frameworks_libs_systemui`, branch
+  `lineage-22.2`, directory `animationlib/` (`src/` + `res/`).
+- Provides the real `com.android.app.animation` sources (Interpolators,
+  InterpolatorsAndroidX, MathUtils, Animations) and the standard /
+  emphasized interpolator resources the launcher's own res references.
+  Linked by the Soong build as part of Launcher3ResLib.
+
 ## plugincore/
 
 - Source: AOSP `platform/frameworks/base`, branch `android15-release`,

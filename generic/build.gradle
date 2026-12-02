@@ -26,6 +26,8 @@ plugins {
     id 'com.google.protobuf' version '0.9.4'
 }
 
+def sharedSrcDir = layout.buildDirectory.dir('shared-src')
+
 android {
     // R / BuildConfig namespace stays com.android.launcher3 (all sources
     // reference it); only the install identity changes.
@@ -65,8 +67,9 @@ android {
             java.srcDirs = [
                     'src/main/java',
                     'vendor/iconloaderlib/src',
+                    'vendor/animationlib/src',
                     'vendor/plugincore/src',
-                    '../src',
+                    sharedSrcDir,
                     '../src_no_quickstep',
                     '../src_plugins',
                     '../compose/facade/core',
@@ -102,6 +105,17 @@ android {
     }
 }
 
+// The shared ../src tree, minus the files the generic overlay replaces
+// (hidden-API call sites; the replacements live in src/main/java under
+// the same class names). Materialized by the prepareSharedSrc task.
+tasks.register('prepareSharedSrc', Sync) {
+    from('../src') {
+        exclude 'com/android/launcher3/allapps/search/DefaultAppSearchAlgorithm.java'
+        exclude 'com/android/launcher3/lineage/trust/LoadTrustComponentsTask.java'
+    }
+    into sharedSrcDir
+}
+
 // Merge the launcher res/, the vendored IconLoaderLib res/ and the
 // generic overlay res (src/main/res) into one res dir, in increasing
 // priority (iconloader < launcher < overlay). This is how the cleaned
@@ -113,11 +127,13 @@ def mergedResDir = layout.buildDirectory.dir('merged-res')
 tasks.register('prepareMergedRes', Exec) {
     inputs.dir '../res'
     inputs.dir 'vendor/iconloaderlib/res'
+    inputs.dir 'vendor/animationlib/res'
     inputs.dir 'src/main/res'
     outputs.dir mergedResDir
     commandLine 'python3', "${projectDir}/tools/merge_res.py",
             mergedResDir.get().asFile.absolutePath,
             "${projectDir}/vendor/iconloaderlib/res",
+            "${projectDir}/vendor/animationlib/res",
             "${projectDir}/../res",
             "${projectDir}/src/main/res"
 }
@@ -126,6 +142,7 @@ android.sourceSets.main.res.srcDirs = [mergedResDir]
 // before all resource consumers (merge/generate/process/extractDeepLinks).
 tasks.named('preBuild') {
     dependsOn 'prepareMergedRes'
+    dependsOn 'prepareSharedSrc'
 }
 
 protobuf {
@@ -152,6 +169,7 @@ dependencies {
     implementation 'androidx.fragment:fragment-ktx:1.8.5'
     implementation 'androidx.preference:preference-ktx:1.2.1'
     implementation 'androidx.cardview:cardview:1.0.0'
+    implementation 'androidx.slice:slice-view:1.1.0-alpha02'
     implementation 'androidx.window:window:1.3.0'
     implementation 'com.google.android.material:material:1.12.0'
     implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.8.7'
