@@ -113,7 +113,8 @@ tasks.register('prepareMergedRes', Sync) {
 }
 android.sourceSets.main.res.srcDirs = [mergedResDir]
 tasks.configureEach { t ->
-    if (t.name.startsWith('merge') && t.name.endsWith('Resources')) {
+    if (t.name != 'prepareMergedRes'
+            && (t.name.contains('Resources') || t.name.contains('SourceSetPaths'))) {
         t.dependsOn 'prepareMergedRes'
     }
 }
