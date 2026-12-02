@@ -64,6 +64,8 @@ android {
             manifest.srcFile 'src/main/AndroidManifest.xml'
             java.srcDirs = [
                     'src/main/java',
+                    'vendor/iconloaderlib/src',
+                    'vendor/plugincore/src',
                     '../src',
                     '../src_no_quickstep',
                     '../src_plugins',
@@ -106,6 +108,9 @@ android {
 def mergedResDir = layout.buildDirectory.dir('merged-res')
 tasks.register('prepareMergedRes', Sync) {
     from '../res'
+    from('vendor/iconloaderlib/res') {
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    }
     from('src/main/res') {
         duplicatesStrategy = DuplicatesStrategy.INCLUDE
     }

@@ -26,6 +26,14 @@ public class LineageSettings {
     public static class System {
         public static final Uri CONTENT_URI = Uri.parse("content://lineageos.settings/system");
 
+        /** Key for the taskbar enable setting (as in the LineageOS SDK). */
+        public static final String ENABLE_TASKBAR = "enable_taskbar";
+
+        /** Returns the Uri for the setting with the given name. */
+        public static Uri getUriFor(String name) {
+            return Uri.withAppendedPath(CONTENT_URI, name);
+        }
+
         /**
          * Reads an int setting from the LineageOS system settings provider.
          * Returns {@code def} when the provider does not exist or has no
