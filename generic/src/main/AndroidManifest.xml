@@ -6,7 +6,7 @@
   Soong "Trebuchet" module's merged manifest), with these generic changes:
     - No package attribute: the namespace/applicationId come from
       build.gradle (namespace com.android.launcher3, applicationId
-      org.acreetion.launcher).
+      org.acreetionos.launcher).
     - Signature/privileged uses-permissions REMOVED (audit items #13/#14):
       BIND_APPWIDGET, READ_DEVICE_CONFIG, ROTATE_SURFACE_FLINGER,
       WAKEUP_SURFACE_FLINGER, ACCESS_CONTEXTUAL_SEARCH. A sideloaded app

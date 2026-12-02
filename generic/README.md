@@ -12,7 +12,7 @@ The Soong build (`../Android.bp`) is unchanged and remains the platform
 
 ## Identity
 
-- applicationId: `org.acreetion.launcher` (changeable before publishing)
+- applicationId: `org.acreetionos.launcher` (set for F-Droid publishing 2026-12-02: matches the platform variant / existing F-Droid entry, so this is an in-place update)
 - namespace / R class: `com.android.launcher3` (unchanged; all sources
   reference it)
 - minSdk 31, targetSdk 35, compileSdk 35
@@ -59,7 +59,7 @@ Output: `generic/build/outputs/apk/debug/acreetion-launcher-generic-debug.apk`
 (debug-signed; signing with the F-Droid repo key is a later phase).
 Verified 2026-12-01: clean build succeeds end to end (~32 s on an
 8-core PC) and produces a 20,523,923-byte APK, package
-`org.acreetion.launcher`, minSdk 31 / targetSdk 35, with the five
+`org.acreetionos.launcher`, minSdk 31 / targetSdk 35, with the five
 signature permissions stripped.
 
 Notes:

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generic-variant overlay: rename the app from the upstream "Trebuchet"
+     label to Acreetion Launcher. derived_app_name points at
+     lineageos_app_name; the resource merger gives this overlay the highest
+     priority, so this one string wins without touching shared sources. -->
+<resources>
+    <string name="lineageos_app_name" translatable="false">Acreetion Launcher</string>
+</resources>

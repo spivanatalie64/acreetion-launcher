@@ -22,7 +22,7 @@ package com.android.launcher3;
  * The Gradle build sets buildConfig=false and compiles this file instead.
  */
 public final class BuildConfig {
-    public static final String APPLICATION_ID = "org.acreetion.launcher";
+    public static final String APPLICATION_ID = "org.acreetionos.launcher";
 
     public static final boolean IS_STUDIO_BUILD = false;
     /**
