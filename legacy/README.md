@@ -37,6 +37,16 @@ sources are untouched):
   Gallery3d renderer from a different AOSP app). Wallpaper picking
   through the system still works; the in-launcher cropper does not ship.
 - Rebrand: app label "Acreetion Launcher Legacy", purple "A" icon.
+- Compile adaptations for building a 2015 codebase against a modern
+  SDK (behavior unchanged): `FloatMath.sqrt` -> `Math.sqrt` (removed
+  from newer android.jar stubs), `Canvas.CLIP_SAVE_FLAG` -> plain
+  `save()`, one AAPT1 `<add-resource>` tag -> a real string, the
+  WallpaperPicker `Theme` styles copied in, the excluded backup
+  agent's `dataChanged` call dropped, and wallpaper-dimension
+  suggestion replaced with the same display-size heuristic inline.
+  The wallpaper button now points at the AOSP system wallpaper
+  picker app (`com.android.wallpaperpicker`) instead of the excluded
+  in-launcher cropper.
 
 ## Acreetion features in this variant
 
