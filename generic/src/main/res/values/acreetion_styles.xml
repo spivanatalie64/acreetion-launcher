@@ -3,7 +3,7 @@
 
      The base theme's parent is Theme.DeviceDefault.Settings (a platform
      theme). The generic SettingsActivity is a plain FragmentActivity, so
-     the activity itself renders -- but androidx.preference's dialog
+     the activity itself renders, but androidx.preference's dialog
      fragments (EditTextPreference, ListPreference) build AppCompat
      dialogs, and AppCompatDialog throws "You need to use a
      Theme.AppCompat theme (or descendant) with this activity" when the
