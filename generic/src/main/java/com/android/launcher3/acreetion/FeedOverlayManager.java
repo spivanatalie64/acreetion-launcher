@@ -61,7 +61,7 @@ public class FeedOverlayManager implements LauncherOverlayManager.LauncherOverla
             mPanel.setVisibility(View.GONE);
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-            mLauncher.getDragLayer().addView(mPanel, lp);
+            ((ViewGroup) mLauncher.getRootView()).addView(mPanel, lp);
             mPanel.post(() -> applyProgress(mOverlayOpen ? 1f : 0f));
         }
         return mPanel;
@@ -73,7 +73,7 @@ public class FeedOverlayManager implements LauncherOverlayManager.LauncherOverla
         }
         int width = mPanel.getWidth();
         if (width == 0) {
-            width = mLauncher.getDragLayer().getWidth();
+            width = mLauncher.getRootView().getWidth();
         }
         boolean rtl = mPanel.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
         float x = (rtl ? 1 : -1) * (1f - progress) * width;
@@ -97,7 +97,7 @@ public class FeedOverlayManager implements LauncherOverlayManager.LauncherOverla
 
     @Override
     public void onDetachedFromWindow() {
-        // Panel stays attached to the DragLayer; it is removed on destroy.
+        // Panel stays attached to the root view; it is removed on destroy.
     }
 
     @Override
