@@ -59,6 +59,7 @@ public class AtAGlanceView extends LinearLayout {
     private final TextView mDetailView;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private boolean mAttached = false;
+    private boolean mCalendarObserverRegistered = false;
 
     private final Runnable mRefreshRunnable = new Runnable() {
         @Override
@@ -121,8 +122,7 @@ public class AtAGlanceView extends LinearLayout {
         filter.addAction(Intent.ACTION_TIME_CHANGED);
         filter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
         getContext().registerReceiver(mTimeReceiver, filter);
-        getContext().getContentResolver().registerContentObserver(
-                CalendarContract.Events.CONTENT_URI, true, mCalendarObserver);
+        registerCalendarObserverIfPermitted();
         mHandler.postDelayed(mRefreshRunnable, REFRESH_INTERVAL_MS);
         refresh();
     }
@@ -135,7 +135,10 @@ public class AtAGlanceView extends LinearLayout {
             getContext().unregisterReceiver(mTimeReceiver);
         } catch (IllegalArgumentException ignored) {
         }
-        getContext().getContentResolver().unregisterContentObserver(mCalendarObserver);
+        if (mCalendarObserverRegistered) {
+            getContext().getContentResolver().unregisterContentObserver(mCalendarObserver);
+            mCalendarObserverRegistered = false;
+        }
         super.onDetachedFromWindow();
     }
 
@@ -152,8 +155,30 @@ public class AtAGlanceView extends LinearLayout {
                 == PackageManager.PERMISSION_GRANTED;
     }
 
+    /**
+     * Registers the calendar observer ONLY when READ_CALENDAR is already
+     * granted. Registering it without the permission throws
+     * SecurityException from the Calendar provider (found in emulator
+     * testing 2026-12-03: crash loop on fresh install, before the user
+     * could ever tap to grant). Re-checked on every refresh, so the
+     * observer starts working as soon as the permission is granted.
+     */
+    private void registerCalendarObserverIfPermitted() {
+        if (!mAttached || mCalendarObserverRegistered || !hasCalendarPermission()) {
+            return;
+        }
+        try {
+            getContext().getContentResolver().registerContentObserver(
+                    CalendarContract.Events.CONTENT_URI, true, mCalendarObserver);
+            mCalendarObserverRegistered = true;
+        } catch (SecurityException ignored) {
+            // Permission revoked between check and register; stay unregistered.
+        }
+    }
+
     /** Recomputes date + next event / next alarm from on-device sources. */
     public void refresh() {
+        registerCalendarObserverIfPermitted();
         Context context = getContext();
         Date now = new Date();
         mDateView.setText(new SimpleDateFormat("EEE, MMM d", Locale.getDefault()).format(now));
