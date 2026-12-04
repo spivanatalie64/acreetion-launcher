@@ -146,7 +146,7 @@ public class FeedOverlayManager implements LauncherOverlayManager.LauncherOverla
 
     @Override
     public void onScrollInteractionBegin() {
-        if (!isEnabled()) {
+        if (!isEnabled() || mOverlayOpen) {
             return;
         }
         ensurePanel();
@@ -156,7 +156,7 @@ public class FeedOverlayManager implements LauncherOverlayManager.LauncherOverla
 
     @Override
     public void onScrollChange(float progress, boolean rtl) {
-        if (!isEnabled() || mPanel == null) {
+        if (!isEnabled() || mOverlayOpen || mPanel == null) {
             return;
         }
         applyProgress(Math.max(0f, Math.min(1f, progress)));
@@ -164,7 +164,7 @@ public class FeedOverlayManager implements LauncherOverlayManager.LauncherOverla
 
     @Override
     public void onScrollInteractionEnd() {
-        if (!isEnabled()) {
+        if (!isEnabled() || mOverlayOpen) {
             return;
         }
         if (mProgress >= OPEN_THRESHOLD) {
