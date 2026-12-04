@@ -140,7 +140,7 @@ public class AtAGlanceView extends LinearLayout {
     }
 
     @Override
-    protected void onVisibilityAggregated(boolean isVisible) {
+    public void onVisibilityAggregated(boolean isVisible) {
         super.onVisibilityAggregated(isVisible);
         if (isVisible) {
             refresh();
