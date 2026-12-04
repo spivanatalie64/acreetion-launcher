@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Acreetion Launcher GENERIC variant (issue #9).
+
+  The "Search the web" row in all-apps search results. Present only when
+  the user has configured their own web search provider; bound and given
+  its click behavior by BaseAllAppsAdapter (VIEW_TYPE_WEB_SEARCH).
+  Styled after all_apps_empty_search, plus a selectable background and a
+  search icon so it reads as tappable, not as a message.
+-->
+<TextView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/web_search_text"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?android:attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="start|center_vertical"
+    android:paddingTop="12dp"
+    android:paddingBottom="12dp"
+    android:paddingLeft="16dp"
+    android:paddingRight="16dp"
+    android:drawablePadding="8dp"
+    android:drawableStart="@drawable/ic_allapps_search"
+    android:fontFamily="sans-serif-medium"
+    android:textSize="14sp"
+    android:textColor="?android:attr/textColorPrimary" />

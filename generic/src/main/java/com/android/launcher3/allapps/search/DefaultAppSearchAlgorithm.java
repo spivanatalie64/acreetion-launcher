@@ -2,7 +2,9 @@
  * Acreetion Launcher -- generic variant overlay replacement.
  *
  * Verbatim copy of the shared source file of the same class, with
- * one change, marked inline: UserManager.get(context) (hidden API) replaced by the public getSystemService call.
+ * changes marked inline: UserManager.get(context) (hidden API) replaced by the public getSystemService call,
+ * and the issue #9 web-search result row appended when the user has
+ * configured their own web search provider.
  * The shared file is excluded from the generic build only
  * (see generic/build.gradle); the platform build uses the
  * original. Keep in sync with the original when it changes.
@@ -25,6 +27,7 @@
 package com.android.launcher3.allapps.search;
 
 import static com.android.launcher3.allapps.BaseAllAppsAdapter.VIEW_TYPE_EMPTY_SEARCH;
+import static com.android.launcher3.allapps.BaseAllAppsAdapter.VIEW_TYPE_WEB_SEARCH;
 import static com.android.launcher3.util.Executors.MAIN_EXECUTOR;
 
 import android.content.Context;
@@ -34,6 +37,7 @@ import android.os.UserManager;
 import androidx.annotation.AnyThread;
 
 import com.android.launcher3.LauncherAppState;
+import com.android.launcher3.acreetion.WebSearch;
 import com.android.launcher3.allapps.BaseAllAppsAdapter.AdapterItem;
 import com.android.launcher3.model.data.AppInfo;
 import com.android.launcher3.search.SearchAlgorithm;
@@ -76,8 +80,19 @@ public class DefaultAppSearchAlgorithm implements SearchAlgorithm<AdapterItem> {
         mAppState.getModel().enqueueModelUpdateTask((taskController, dataModel, apps) ->  {
             ArrayList<AdapterItem> result = getTitleMatchResult(mAppState.getContext(), apps.data,
                     query);
+            // GENERIC (issue #9): if the user configured their own web search
+            // provider, the results end with a "Search the web" row. With no
+            // provider set, no row exists and nothing leaves the device.
+            boolean webRowAdded = false;
+            if (WebSearch.isConfigured(mAppState.getContext())) {
+                result.add(getWebSearchAdapterItem(query));
+                webRowAdded = true;
+            }
             if (mAddNoResultsMessage && result.isEmpty()) {
                 result.add(getEmptyMessageAdapterItem(query));
+            } else if (mAddNoResultsMessage && webRowAdded && result.size() == 1) {
+                // Only the web row: it replaces the dead-end "no apps found"
+                // message; the row itself says what tapping it does.
             }
             mResultHandler.post(() -> callback.onSearchResult(query, result));
         });
@@ -86,6 +101,16 @@ public class DefaultAppSearchAlgorithm implements SearchAlgorithm<AdapterItem> {
     private static AdapterItem getEmptyMessageAdapterItem(String query) {
         AdapterItem item = new AdapterItem(VIEW_TYPE_EMPTY_SEARCH);
         // Add a place holder info to propagate the query
+        AppInfo placeHolder = new AppInfo();
+        placeHolder.title = query;
+        item.itemInfo = placeHolder;
+        return item;
+    }
+
+    // GENERIC (issue #9): same placeholder trick as the empty-search item;
+    // the adapter binds the query from the placeholder's title.
+    private static AdapterItem getWebSearchAdapterItem(String query) {
+        AdapterItem item = new AdapterItem(VIEW_TYPE_WEB_SEARCH);
         AppInfo placeHolder = new AppInfo();
         placeHolder.title = query;
         item.itemInfo = placeHolder;

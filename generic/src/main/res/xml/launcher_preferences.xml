@@ -120,6 +120,32 @@
 
     </androidx.preference.PreferenceCategory>
 
+    <androidx.preference.PreferenceCategory
+        android:key="pref_search_category"
+        android:title="@string/acreetion_search_category_title">
+
+        <!-- Search (issue #9): the web search provider is a URL template
+             the user types themselves; empty by default, no built-in
+             provider, no Google default. This block lives at the ROOT of
+             this screen in its own category, for the same reason as the
+             Feed category: anything nested inside pref_suggestions is
+             deleted by SettingsActivity on devices without Google's
+             com.google.android.as package. -->
+        <EditTextPreference
+            android:key="pref_web_search_url"
+            android:persistent="true"
+            android:title="@string/acreetion_web_search_title"
+            android:summary="@string/acreetion_web_search_summary" />
+
+        <Preference
+            android:key="pref_search_how_it_works"
+            android:selectable="false"
+            android:persistent="false"
+            android:title="@string/acreetion_search_how_title"
+            android:summary="@string/acreetion_search_how_summary" />
+
+    </androidx.preference.PreferenceCategory>
+
     <Preference
         android:key="pref_trust_apps"
         android:title="@string/trust_apps_manager_name" />

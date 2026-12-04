@@ -41,4 +41,13 @@
     <string name="acreetion_feed_refresh_summary">How old the saved stories can get before the panel fetches new ones when you open it. Minimum 5.</string>
     <string name="acreetion_feed_how_title">How the feed works</string>
     <string name="acreetion_feed_how_summary">Your stories come from a feed reader you control. In Miniflux mode the launcher asks your Miniflux server for your unread articles, using your API key. In Direct RSS mode it asks the feed websites you listed, directly. Requests go only to your Miniflux instance and, in RSS mode, to the feed sites themselves -- nowhere else. Your API key and feed list stay in this app\'s private storage on the phone. The last batch of stories is saved on the phone so the panel still shows them with no connection. This is why the launcher now has the INTERNET permission: it exists only for this panel, and the panel is off until you set it up. Google plays no part in any of it.</string>
+
+    <!-- Search (issue #9) -->
+    <string name="acreetion_search_category_title">Search</string>
+    <string name="acreetion_web_search_title">Web search provider</string>
+    <string name="acreetion_web_search_summary">Off until you set it -- leave this empty and search stays on this device only. To add web search, enter the address of a search page you trust, with {query} where the search words go. For example: https://your-server.example/search?q={query} -- for instance the Acreetionious instance you run. When this is set, the app drawer search shows a \"Search the web\" row; tapping it opens that address in your browser with {query} replaced by what you typed. Nothing is sent anywhere until you tap that row. There is no built-in provider and no Google default.</string>
+    <string name="acreetion_search_how_title">How search works</string>
+    <string name="acreetion_search_how_summary">Typing in the app drawer searches the apps installed on this phone, on the phone -- no network, no account, no Google. The web row appears only if you set a provider above, and it opens only when you tap it.</string>
+    <string name="acreetion_web_search_row">Search the web for \"%1$s\"</string>
+    <string name="acreetion_web_search_no_browser">No browser app found to open the web search</string>
 </resources>
