@@ -30,6 +30,11 @@
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+    <!-- Feed panel (issue #4): the generic variant's first network permissions.
+         Used ONLY by the opt-in feed panel (default off) to fetch from the
+         user's own Miniflux instance or their listed RSS feeds. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <permission
         android:name="${applicationId}.permission.READ_SETTINGS"
@@ -63,7 +68,7 @@
 
         <!-- Main launcher activity (from AndroidManifest.xml) -->
         <activity
-            android:name="com.android.launcher3.Launcher"
+            android:name="com.android.launcher3.acreetion.AcreetionLauncher"
             android:launchMode="singleTask"
             android:clearTaskOnLaunch="true"
             android:stateNotNeeded="true"

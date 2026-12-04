@@ -16,4 +16,28 @@
     <string name="acreetion_predictions_title">App predictions</string>
     <string name="acreetion_predictions_summary">Suggest apps in the drawer from your usage on this device. Everything stays on the phone; turn off to stop suggestions and usage checks completely.</string>
     <string name="acreetion_predictions_need_access">App predictions need usage access — tap to enable</string>
+
+    <!-- Feed panel (issue #4) -->
+    <string name="acreetion_feed_title">Feed panel</string>
+    <string name="acreetion_feed_summary">A Google-free feed on the screen left of home. Off by default: nothing is fetched until you turn this on and choose a provider below.</string>
+    <string name="acreetion_feed_provider_title">Feed provider</string>
+    <string name="acreetion_feed_provider_summary">Miniflux uses a feed-reader server you control. Direct RSS fetches the feeds you list, straight from those sites, with no server account.</string>
+    <string-array name="acreetion_feed_provider_entries">
+        <item>Miniflux (your own server)</item>
+        <item>Direct RSS / Atom feeds</item>
+    </string-array>
+    <string-array name="acreetion_feed_provider_values">
+        <item>miniflux</item>
+        <item>rss</item>
+    </string-array>
+    <string name="acreetion_feed_miniflux_url_title">Miniflux address</string>
+    <string name="acreetion_feed_miniflux_url_summary">The address of your Miniflux instance, for example https://rss.example.com -- the launcher asks it for your unread articles.</string>
+    <string name="acreetion_feed_miniflux_token_title">Miniflux API key</string>
+    <string name="acreetion_feed_miniflux_token_summary">Create this in Miniflux under Settings, API Keys. It is stored only in this app\'s private storage on the phone, and it can be revoked in Miniflux at any time. Your Miniflux password is never used.</string>
+    <string name="acreetion_feed_rss_title">RSS feed addresses</string>
+    <string name="acreetion_feed_rss_summary">One feed address per line. In Direct RSS mode the launcher fetches these sites itself and reads the headlines on the phone.</string>
+    <string name="acreetion_feed_refresh_title">Refresh interval (minutes)</string>
+    <string name="acreetion_feed_refresh_summary">How old the saved stories can get before the panel fetches new ones when you open it. Minimum 5.</string>
+    <string name="acreetion_feed_how_title">How the feed works</string>
+    <string name="acreetion_feed_how_summary">Your stories come from a feed reader you control. In Miniflux mode the launcher asks your Miniflux server for your unread articles, using your API key. In Direct RSS mode it asks the feed websites you listed, directly. Requests go only to your Miniflux instance and, in RSS mode, to the feed sites themselves -- nowhere else. Your API key and feed list stay in this app\'s private storage on the phone. The last batch of stories is saved on the phone so the panel still shows them with no connection. This is why the launcher now has the INTERNET permission: it exists only for this panel, and the panel is off until you set it up. Google plays no part in any of it.</string>
 </resources>

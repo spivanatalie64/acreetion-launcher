@@ -38,8 +38,12 @@ The Soong build (`../Android.bp`) is unchanged and remains the platform
 - **Default workspaces** (`src/main/res/xml/`): LineageOS app entries
   (org.lineageos.twelve) removed. Regenerate with `tools/clean_workspaces.py`.
 - **Google feed**: not linked (`libs/libGoogleFeed.jar` is a Soong-only
-  dependency of the platform variant); the generic build has no -1 screen
-  feed.
+  dependency of the platform variant). Since 1.3-generic (issue #4) the
+  -1 screen instead carries Acreetion's own feed panel: an in-process
+  overlay fed by the user's own Miniflux server (open source, Apache-2.0)
+  or by direct RSS/Atom feeds. It is off by default and is the variant's
+  first network feature -- it adds the INTERNET permission, used only
+  for the user's configured feeds. See `FEED.md`.
 - **Trust hide/lock apps**: kept (launcher-internal, no LineageOS SDK use).
 - **Quickstep/recents**: not part of this variant (SystemUI coupling);
   remains platform-only.
