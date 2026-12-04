@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Acreetion Launcher GENERIC variant overlay (issue #3).
+
+  The stock floating_header_content.xml is an empty <merge/>: in the
+  quickstep build the prediction row comes from the system prediction
+  service, which a generic device does not have. This overlay adds the
+  launcher's own local prediction row (on-device UsageStats predictor,
+  settings off switch) as a FloatingHeaderRow, which FloatingHeaderView
+  picks up automatically.
+-->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <com.android.launcher3.acreetion.LocalPredictionRowView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal" />
+
+</merge>
