@@ -78,6 +78,8 @@ public class LocalPredictionRowView extends LinearLayout implements FloatingHead
     private boolean mNeedsUsageAccess = false;
     private boolean mHasContent = false;
     private boolean mRefreshInFlight = false;
+    // Issue #10: last height reported to the parent via onHeightUpdated().
+    private int mLastNotifiedHeight = -1;
 
     private final SharedPreferences.OnSharedPreferenceChangeListener mPrefListener =
             (prefs, key) -> {
@@ -292,7 +294,18 @@ public class LocalPredictionRowView extends LinearLayout implements FloatingHead
 
         setVisibility(mHasContent ? VISIBLE : GONE);
         if (mParent != null) {
-            mParent.onHeightUpdated();
+            // Issue #10: notify ONLY when the height actually changed.
+            // FloatingHeaderView.onHeightUpdated() re-runs setupHeader(),
+            // which calls this row's setup() -> refreshPredictions() ->
+            // applyState(); notifying unconditionally recursed until
+            // StackOverflowError on fresh installs (the no-usage-access
+            // branch of refreshPredictions is synchronous). A repeated
+            // application with the same height must not re-enter it.
+            int height = getExpectedHeight();
+            if (height != mLastNotifiedHeight) {
+                mLastNotifiedHeight = height;
+                mParent.onHeightUpdated();
+            }
         }
     }
 
