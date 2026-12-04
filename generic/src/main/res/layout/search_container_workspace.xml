@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Acreetion Launcher GENERIC variant overlay (issue #2).
+
+  Replaces the QSB search container on the first home screen with the
+  on-device At A Glance view (date, next calendar event, next alarm).
+  No Google search widget, no Google services. The id must stay
+  @id/search_container_workspace: Workspace and ShortcutAndWidgetContainer
+  identify the pinned first-page item by it.
+-->
+<com.android.launcher3.acreetion.AtAGlanceView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@id/search_container_workspace"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical" />

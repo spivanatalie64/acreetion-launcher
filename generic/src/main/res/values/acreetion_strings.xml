@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Acreetion Launcher GENERIC variant strings (issues #2 and #3).
+  This file name is unique to the overlay so merge_res.py merges these
+  values element-wise into the shared strings.
+-->
+<resources>
+    <!-- At A Glance (issue #2) -->
+    <string name="acreetion_glance_tap_for_calendar">Tap to allow calendar access</string>
+    <string name="acreetion_glance_event_today">%1$s  ·  %2$s</string>
+    <string name="acreetion_glance_event_day">%1$s %2$s  ·  %3$s</string>
+    <string name="acreetion_glance_event_all_day">%1$s  ·  %2$s</string>
+    <string name="acreetion_glance_next_alarm">Alarm %1$s</string>
+
+    <!-- Local app predictions (issue #3) -->
+    <string name="acreetion_predictions_title">App predictions</string>
+    <string name="acreetion_predictions_summary">Suggest apps in the drawer from your usage on this device. Everything stays on the phone; turn off to stop suggestions and usage checks completely.</string>
+    <string name="acreetion_predictions_need_access">App predictions need usage access — tap to enable</string>
+</resources>
