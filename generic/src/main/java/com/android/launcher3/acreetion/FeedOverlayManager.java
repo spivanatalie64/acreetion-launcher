@@ -8,10 +8,15 @@
  * quickstep/Google-only and is not compiled here; this is the
  * in-process, Google-free implementation.
  *
- * The panel exists only while the user has switched it on in Settings
- * (pref_enable_feed_panel, default OFF). When off, the launcher
- * behaves exactly as it did before this feature: no overlay, no
- * fetching, nothing.
+ * Incorporation (issue #8): this overlay is registered with the
+ * workspace UNCONDITIONALLY. In 1.4 it was registered only while the
+ * feed was switched on, so with the feed off (the default) the
+ * minus-one slot did not exist at all -- no panel, no hint, nothing.
+ * Now the slot always answers the swipe: the enable preference
+ * (pref_enable_feed_panel, default OFF) gates what the panel DOES,
+ * not whether it exists. Off -> the panel shows a "your feed is off"
+ * card and fetches nothing. On + configured -> stories. On +
+ * unconfigured -> the setup card.
  */
 package com.android.launcher3.acreetion;
 
@@ -87,12 +92,11 @@ public class FeedOverlayManager implements LauncherOverlayManager.LauncherOverla
 
     @Override
     public void onAttachedToWindow() {
-        if (isEnabled()) {
-            ensurePanel();
-            mLauncher.setLauncherOverlay(this);
-        } else {
-            mLauncher.setLauncherOverlay(null);
-        }
+        // Always registered (issue #8): the minus-one slot is part of
+        // the launcher, not a feature that vanishes when switched off.
+        // The panel itself renders the off / setup / stories state.
+        ensurePanel();
+        mLauncher.setLauncherOverlay(this);
     }
 
     @Override
@@ -102,9 +106,6 @@ public class FeedOverlayManager implements LauncherOverlayManager.LauncherOverla
 
     @Override
     public void openOverlay() {
-        if (!isEnabled()) {
-            return;
-        }
         ensurePanel();
         mOverlayOpen = true;
         mPanel.setVisibility(View.VISIBLE);
@@ -146,7 +147,7 @@ public class FeedOverlayManager implements LauncherOverlayManager.LauncherOverla
 
     @Override
     public void onScrollInteractionBegin() {
-        if (!isEnabled() || mOverlayOpen) {
+        if (mOverlayOpen) {
             return;
         }
         ensurePanel();
@@ -156,7 +157,7 @@ public class FeedOverlayManager implements LauncherOverlayManager.LauncherOverla
 
     @Override
     public void onScrollChange(float progress, boolean rtl) {
-        if (!isEnabled() || mOverlayOpen || mPanel == null) {
+        if (mOverlayOpen || mPanel == null) {
             return;
         }
         applyProgress(Math.max(0f, Math.min(1f, progress)));
@@ -164,7 +165,7 @@ public class FeedOverlayManager implements LauncherOverlayManager.LauncherOverla
 
     @Override
     public void onScrollInteractionEnd() {
-        if (!isEnabled() || mOverlayOpen) {
+        if (mOverlayOpen) {
             return;
         }
         if (mProgress >= OPEN_THRESHOLD) {
@@ -181,14 +182,11 @@ public class FeedOverlayManager implements LauncherOverlayManager.LauncherOverla
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences prefs, String key) {
-        if (PREF_ENABLE.equals(key)) {
-            if (isEnabled()) {
-                ensurePanel();
-                mLauncher.setLauncherOverlay(this);
-            } else {
-                hideOverlay(false);
-                mLauncher.setLauncherOverlay(null);
-            }
+        if (PREF_ENABLE.equals(key) && mPanel != null) {
+            // The slot stays registered either way (issue #8); the
+            // panel re-renders in its new state (off card / setup /
+            // stories). Fetching remains gated inside FeedPanelView.
+            mPanel.onPanelShown();
         }
     }
 

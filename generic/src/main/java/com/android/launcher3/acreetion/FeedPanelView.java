@@ -15,9 +15,13 @@
  * the phone so the panel still shows them with no connection. Google
  * plays no part in any of it.
  *
- * States are honest: not configured -> a setup card explaining how to
- * connect (never a fake/demo feed); fetch failure -> the error plus
- * the cached stories if there are any; no stories -> an empty state.
+ * States are honest: feed off -> an off card saying the feed lives
+ * here and how to turn it on, and nothing is fetched (issue #8: the
+ * panel is the launcher's native minus-one surface, registered
+ * whether the feed is on or off); not configured -> a setup card
+ * explaining how to connect (never a fake/demo feed); fetch failure
+ * -> the error plus the cached stories if there are any; no stories
+ * -> an empty state.
  */
 package com.android.launcher3.acreetion;
 
@@ -41,6 +45,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import com.android.launcher3.LauncherPrefs;
 import com.android.launcher3.settings.SettingsActivity;
 
 import java.io.InputStream;
@@ -125,8 +130,17 @@ public class FeedPanelView extends FrameLayout {
         return Math.round(v * getResources().getDisplayMetrics().density);
     }
 
+    private boolean isFeedEnabled() {
+        return LauncherPrefs.getPrefs(getContext())
+                .getBoolean(FeedOverlayManager.PREF_ENABLE, false);
+    }
+
     /** Called when the panel becomes visible. Shows cache, fetches if stale. */
     public void onPanelShown() {
+        if (!isFeedEnabled()) {
+            renderOff();
+            return;
+        }
         FeedCache.Cached cached = FeedCache.load(getContext());
         if (!cached.items.isEmpty()) {
             renderItems(cached.items);
@@ -145,6 +159,10 @@ public class FeedPanelView extends FrameLayout {
     }
 
     public void refresh(boolean force) {
+        if (!isFeedEnabled()) {
+            renderOff();
+            return;
+        }
         FeedClient.Config config = FeedClient.readConfig(getContext());
         if (!config.isConfigured()) {
             renderSetup();
@@ -221,6 +239,10 @@ public class FeedPanelView extends FrameLayout {
                 + "here with no connection. Google plays no part in it.\n\n"
                 + "Nothing is fetched until you set this up.");
         mList.addView(card);
+        addSettingsButton();
+    }
+
+    private void addSettingsButton() {
         Button settings = new Button(getContext());
         settings.setText("Open feed settings");
         settings.setOnClickListener(v -> {
@@ -232,6 +254,46 @@ public class FeedPanelView extends FrameLayout {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.topMargin = dp(12);
         mList.addView(settings, lp);
+    }
+
+    /**
+     * The off state (issue #8). The minus-one slot is part of the
+     * launcher and always answers the swipe; while the feed is off the
+     * panel says so, explains what lives here, and fetches nothing.
+     * The user can turn the feed on right here, or open Settings.
+     */
+    private void renderOff() {
+        mList.removeAllViews();
+        mStatus.setText("");
+        TextView card = makeCardText(
+                "Your feed is off.\n\n"
+                + "This screen -- the one left of your home screen -- is "
+                + "your feed panel, the Google-free version of the "
+                + "Discover screen. While the feed is off, this panel "
+                + "fetches nothing and nothing leaves the phone.\n\n"
+                + "Turn it on and it fills with stories from a feed "
+                + "reader you control: a Miniflux server (open source, "
+                + "you can run your own), or RSS feed addresses the "
+                + "launcher fetches directly. Requests go only to your "
+                + "Miniflux instance, or to the feed sites themselves. "
+                + "Google plays no part in it.");
+        mList.addView(card);
+        Button enable = new Button(getContext());
+        enable.setText("Turn on the feed");
+        enable.setOnClickListener(v -> {
+            LauncherPrefs.getPrefs(getContext()).edit()
+                    .putBoolean(FeedOverlayManager.PREF_ENABLE, true)
+                    .apply();
+            // The overlay manager also listens for this change and
+            // re-renders; calling onPanelShown here keeps the tap
+            // responsive even if that callback lands a beat later.
+            onPanelShown();
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(12);
+        mList.addView(enable, lp);
+        addSettingsButton();
     }
 
     private void renderMessage(String message) {
@@ -325,7 +387,7 @@ public class FeedPanelView extends FrameLayout {
                 HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
                 conn.setConnectTimeout(8000);
                 conn.setReadTimeout(10000);
-                conn.setRequestProperty("User-Agent", "AcreetionLauncher/1.3 (feed panel)");
+                conn.setRequestProperty("User-Agent", "AcreetionLauncher/1.5 (feed panel)");
                 try (InputStream in = conn.getInputStream()) {
                     Bitmap bmp = BitmapFactory.decodeStream(in);
                     if (bmp != null) {

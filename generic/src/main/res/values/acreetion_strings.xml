@@ -19,7 +19,8 @@
 
     <!-- Feed panel (issue #4) -->
     <string name="acreetion_feed_title">Feed panel</string>
-    <string name="acreetion_feed_summary">A Google-free feed on the screen left of home. Off by default: nothing is fetched until you turn this on and choose a provider below.</string>
+    <string name="acreetion_feed_category_title">Feed</string>
+    <string name="acreetion_feed_summary">The feed on the screen left of home -- swipe right from your first home screen to open it. Off by default: nothing is fetched until you turn this on and choose a provider below.</string>
     <string name="acreetion_feed_provider_title">Feed provider</string>
     <string name="acreetion_feed_provider_summary">Miniflux uses a feed-reader server you control. Direct RSS fetches the feeds you list, straight from those sites, with no server account.</string>
     <string-array name="acreetion_feed_provider_entries">

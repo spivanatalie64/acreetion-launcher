@@ -55,8 +55,70 @@
 
     <!-- pref_enable_minus_one removed in the feed branch (issue #4):
          in the generic build that switch was a dead toggle for the
-         Google app's panel. The real feed toggle is pref_enable_feed_panel
-         at the bottom of this screen. -->
+         Google app's panel. The real feed toggle is
+         pref_enable_feed_panel, in the Feed category above. -->
+
+    <androidx.preference.PreferenceCategory
+        android:key="pref_feed_category"
+        android:title="@string/acreetion_feed_category_title">
+
+        <!-- Feed panel (issues #4, #8): Google-free Discover alternative,
+             incorporated as the launcher's native minus-one panel.
+             Default OFF; nothing is fetched until the user turns this on
+             and configures a provider below. This block lives at the ROOT
+             of this screen in its own category: in 1.4 it sat inside the
+             pref_suggestions screen, which SettingsActivity removes on
+             any device without Google's com.google.android.as package;
+             the feed settings did not exist in the UI at all. -->
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="pref_enable_feed_panel"
+            android:persistent="true"
+            android:title="@string/acreetion_feed_title"
+            android:summary="@string/acreetion_feed_summary" />
+
+        <ListPreference
+            android:defaultValue="rss"
+            android:key="pref_feed_provider"
+            android:persistent="true"
+            android:title="@string/acreetion_feed_provider_title"
+            android:summary="@string/acreetion_feed_provider_summary"
+            android:entries="@array/acreetion_feed_provider_entries"
+            android:entryValues="@array/acreetion_feed_provider_values" />
+
+        <EditTextPreference
+            android:key="pref_feed_miniflux_url"
+            android:persistent="true"
+            android:title="@string/acreetion_feed_miniflux_url_title"
+            android:summary="@string/acreetion_feed_miniflux_url_summary" />
+
+        <EditTextPreference
+            android:key="pref_feed_miniflux_token"
+            android:persistent="true"
+            android:title="@string/acreetion_feed_miniflux_token_title"
+            android:summary="@string/acreetion_feed_miniflux_token_summary" />
+
+        <EditTextPreference
+            android:key="pref_feed_rss_urls"
+            android:persistent="true"
+            android:title="@string/acreetion_feed_rss_title"
+            android:summary="@string/acreetion_feed_rss_summary" />
+
+        <EditTextPreference
+            android:defaultValue="60"
+            android:key="pref_feed_refresh_minutes"
+            android:persistent="true"
+            android:title="@string/acreetion_feed_refresh_title"
+            android:summary="@string/acreetion_feed_refresh_summary" />
+
+        <Preference
+            android:key="pref_feed_how_it_works"
+            android:selectable="false"
+            android:persistent="false"
+            android:title="@string/acreetion_feed_how_title"
+            android:summary="@string/acreetion_feed_how_summary" />
+
+    </androidx.preference.PreferenceCategory>
 
     <Preference
         android:key="pref_trust_apps"
@@ -70,56 +132,7 @@
 
         <intent android:action="android.settings.ACTION_CONTENT_SUGGESTIONS_SETTINGS" />
     
-    <!-- Feed panel (issue #4): Google-free Discover alternative.
-         Default OFF; nothing is fetched until the user turns this on
-         and configures a provider below. -->
-    <SwitchPreferenceCompat
-        android:defaultValue="false"
-        android:key="pref_enable_feed_panel"
-        android:persistent="true"
-        android:title="@string/acreetion_feed_title"
-        android:summary="@string/acreetion_feed_summary" />
 
-    <ListPreference
-        android:defaultValue="rss"
-        android:key="pref_feed_provider"
-        android:persistent="true"
-        android:title="@string/acreetion_feed_provider_title"
-        android:summary="@string/acreetion_feed_provider_summary"
-        android:entries="@array/acreetion_feed_provider_entries"
-        android:entryValues="@array/acreetion_feed_provider_values" />
-
-    <EditTextPreference
-        android:key="pref_feed_miniflux_url"
-        android:persistent="true"
-        android:title="@string/acreetion_feed_miniflux_url_title"
-        android:summary="@string/acreetion_feed_miniflux_url_summary" />
-
-    <EditTextPreference
-        android:key="pref_feed_miniflux_token"
-        android:persistent="true"
-        android:title="@string/acreetion_feed_miniflux_token_title"
-        android:summary="@string/acreetion_feed_miniflux_token_summary" />
-
-    <EditTextPreference
-        android:key="pref_feed_rss_urls"
-        android:persistent="true"
-        android:title="@string/acreetion_feed_rss_title"
-        android:summary="@string/acreetion_feed_rss_summary" />
-
-    <EditTextPreference
-        android:defaultValue="60"
-        android:key="pref_feed_refresh_minutes"
-        android:persistent="true"
-        android:title="@string/acreetion_feed_refresh_title"
-        android:summary="@string/acreetion_feed_refresh_summary" />
-
-    <Preference
-        android:key="pref_feed_how_it_works"
-        android:selectable="false"
-        android:persistent="false"
-        android:title="@string/acreetion_feed_how_title"
-        android:summary="@string/acreetion_feed_how_summary" />
 </androidx.preference.PreferenceScreen>
 
     <SwitchPreferenceCompat
