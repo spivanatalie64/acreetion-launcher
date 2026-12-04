@@ -1,0 +1,22 @@
+apply plugin: 'com.android.application'
+android {
+    namespace 'com.android.launcher3'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'org.acreetionos.launcher.legacy'
+        minSdk 21
+        targetSdk 22
+        versionCode 1
+        versionName '1.0-legacy'
+    }
+    buildTypes {
+        release { minifyEnabled false }
+        debug { }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    lint { abortOnError false; checkReleaseBuilds false }
+}
+dependencies {
+    implementation 'com.android.support:support-v13:28.0.0'
+    implementation 'com.android.support:support-v4:28.0.0'
+}

@@ -1,0 +1,88 @@
+name: Build Acreetion Launcher (modern + legacy)
+
+# Autobuild for both launcher variants.
+# - modern generic variant: generic/ (minSdk 31, Android 12+)
+# - legacy variant:         legacy/  (minSdk 21, Android 5.0+)
+#
+# SIGNING: CI never sees Natalie's suite keystore. Artifacts produced
+# here are UNSIGNED release APKs (plus AGP debug-signed debug APKs,
+# clearly named). Release signing with the Acreetion suite key is a
+# local step, exactly as it has always been -- do not mistake a CI
+# artifact for the signed release APK in the F-Droid repo.
+
+on:
+  push:
+    branches:
+      - 'feature/**'
+      - 'bug/**'
+      - 'release-**'
+      - main
+    tags:
+      - 'v*'
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  legacy:
+    name: Legacy (Android 5.0 / API 21)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Set up Gradle 8.10.2
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Build legacy release (unsigned) and debug
+        working-directory: legacy
+        run: gradle --no-daemon :app:assembleRelease :app:assembleDebug
+      - name: Checksums
+        run: |
+          cd legacy/app/build/outputs/apk
+          sha256sum release/*.apk debug/*.apk | tee checksums.txt
+      - name: Upload legacy APKs (UNSIGNED release / debug-signed debug)
+        uses: actions/upload-artifact@v4
+        with:
+          name: acreetion-launcher-legacy-api21-ci
+          path: |
+            legacy/app/build/outputs/apk/release/*.apk
+            legacy/app/build/outputs/apk/debug/*.apk
+            legacy/app/build/outputs/apk/checksums.txt
+
+  modern:
+    name: Modern generic (Android 12+ / API 31)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Set up Gradle 8.10.2
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Build modern generic release (unsigned) and debug
+        working-directory: generic
+        run: gradle --no-daemon :assembleRelease :assembleDebug
+      - name: Checksums
+        run: |
+          cd generic/build/outputs/apk
+          sha256sum release/*.apk debug/*.apk | tee checksums.txt
+      - name: Upload modern APKs (UNSIGNED release / debug-signed debug)
+        uses: actions/upload-artifact@v4
+        with:
+          name: acreetion-launcher-modern-generic-ci
+          path: |
+            generic/build/outputs/apk/release/*.apk
+            generic/build/outputs/apk/debug/*.apk
+            generic/build/outputs/apk/checksums.txt
