@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Acreetion generic variant override of HomeSettings.Theme, v31+
-     (issue #8). Mirrors the base values-v31 definition item for item,
-     plus alertDialogTheme so androidx.preference's AppCompat dialogs
-     (EditTextPreference / ListPreference) stop crashing the launcher
-     process. See the values/ counterpart for the full explanation. -->
+<!-- Acreetion generic variant: single-element override of
+     HomeSettings.Theme for v31 and up (issue #8). Mirrors the base
+     values-v31 definition item for item, plus alertDialogTheme so
+     androidx.preference AppCompat dialogs stop crashing the
+     launcher. See the values/styles.xml counterpart. -->
 <resources>
     <style name="HomeSettings.Theme" parent="@android:style/Theme.DeviceDefault.Settings">
         <item name="android:listPreferredItemPaddingEnd">16dp</item>

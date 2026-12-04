@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Acreetion generic variant: single-element override of
+     HomeSettings.Theme (issue #8). merge_res.py merges values files
+     element-wise per relative path, so this styles.xml contributes
+     only this one style; every other element comes from the base
+     res/values/styles.xml. The base parent is the platform
+     Theme.DeviceDefault.Settings; androidx.preference dialog
+     fragments build AppCompat dialogs, which throw
+     IllegalStateException (Theme.AppCompat required) and killed the
+     launcher process when any text/list feed setting was tapped.
+     The added alertDialogTheme item resolves those dialogs to
+     AppCompat light alert theme; the activity theme is unchanged. -->
+<resources>
+    <style name="HomeSettings.Theme" parent="@android:style/Theme.DeviceDefault.Settings">
+        <item name="android:navigationBarColor">?android:colorPrimaryDark</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="preferenceTheme">@style/HomeSettings.PreferenceTheme</item>
+        <item name="alertDialogTheme">@style/Theme.AppCompat.Light.Dialog.Alert</item>
+    </style>
+</resources>
