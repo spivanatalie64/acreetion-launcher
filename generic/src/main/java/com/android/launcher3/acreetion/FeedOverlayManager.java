@@ -40,6 +40,8 @@ public class FeedOverlayManager implements LauncherOverlayManager.LauncherOverla
     public static final String PREF_MINIFLUX_TOKEN = "pref_feed_miniflux_token";
     public static final String PREF_RSS_URLS = "pref_feed_rss_urls";
     public static final String PREF_REFRESH_MINUTES = "pref_feed_refresh_minutes";
+    // Set once the issue #11 default-provider migration has run.
+    public static final String PREF_PROVIDER_MIGRATED = "pref_feed_provider_news_default_v1";
 
     private static final float OPEN_THRESHOLD = 0.25f;
 

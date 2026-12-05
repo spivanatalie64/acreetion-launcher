@@ -62,10 +62,11 @@
         android:key="pref_feed_category"
         android:title="@string/acreetion_feed_category_title">
 
-        <!-- Feed panel (issues #4, #8): Google-free Discover alternative,
-             incorporated as the launcher's native minus-one panel.
-             Default OFF; nothing is fetched until the user turns this on
-             and configures a provider below. This block lives at the ROOT
+        <!-- Feed panel (issues #4, #8, #11): Google-free Discover
+             alternative, incorporated as the launcher's native
+             minus-one panel. Default OFF; nothing is fetched until
+             the user turns this on. The default provider (Acreetion
+             News) needs no configuration. This block lives at the ROOT
              of this screen in its own category: in 1.4 it sat inside the
              pref_suggestions screen, which SettingsActivity removes on
              any device without Google's com.google.android.as package;
@@ -78,7 +79,7 @@
             android:summary="@string/acreetion_feed_summary" />
 
         <ListPreference
-            android:defaultValue="rss"
+            android:defaultValue="news"
             android:key="pref_feed_provider"
             android:persistent="true"
             android:title="@string/acreetion_feed_provider_title"

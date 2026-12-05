@@ -1,10 +1,24 @@
 /*
- * Acreetion Launcher -- feed panel (generic variant, issue #4).
+ * Acreetion Launcher -- feed panel (generic variant, issues #4, #11).
  *
- * Fetches stories from exactly two kinds of places, both chosen by the
- * user in Settings, and nowhere else:
+ * Fetches stories from the provider the user picked in Settings
+ * (Settings keeps the choice; the default is the first one):
  *
- *   1. Miniflux mode -- the user's own Miniflux server (open source,
+ *   1. Acreetion News (default, issue #11) -- our own news aggregator
+ *      at https://news.nataliespiva.us. It gathers a curated set of
+ *      public RSS feeds on the server (BBC World, NPR, The Guardian,
+ *      Al Jazeera, DW, Ars Technica, The Verge, Hacker News,
+ *      ScienceDaily, NASA), refreshes about every 30 minutes, and
+ *      serves normalized stories as JSON:
+ *        GET https://news.nataliespiva.us/api/stories
+ *      It is a public AcreetionOS project service -- the same standing
+ *      as the F-Droid repo at fdroid.acreetionos.org -- not anyone's
+ *      personal server. No account, no key. With this provider the
+ *      launcher talks to news.nataliespiva.us and nowhere else for
+ *      stories (story thumbnails still load from the publishers' own
+ *      image hosts, as they do in every mode).
+ *
+ *   2. Miniflux mode -- the user's own Miniflux server (open source,
  *      Apache-2.0, self-hostable feed reader). API:
  *        GET {instance}/v1/entries?status=unread&order=published_at
  *            &direction=desc&limit=30
@@ -12,12 +26,13 @@
  *      The API key lives only in this app's private preferences on the
  *      phone. The user's Miniflux password is never asked for or used.
  *
- *   2. RSS mode -- the feed URLs the user listed, fetched directly from
+ *   3. RSS mode -- the feed URLs the user listed, fetched directly from
  *      those sites and parsed on the phone (see RssParser).
  *
- * There is no analytics, no third-party endpoint, and no Google
- * involvement of any kind. All calls are HTTPS (cleartext is blocked
- * by the platform default for this app's targetSdk).
+ * There is no analytics, no third-party endpoint beyond the providers
+ * above, and no Google involvement of any kind. All calls are HTTPS
+ * (cleartext is blocked by the platform default for this app's
+ * targetSdk).
  */
 package com.android.launcher3.acreetion;
 
@@ -41,17 +56,26 @@ import java.util.Scanner;
 
 public class FeedClient {
 
+    public static final String PROVIDER_NEWS = "news";
     public static final String PROVIDER_MINIFLUX = "miniflux";
     public static final String PROVIDER_RSS = "rss";
 
+    public static final String NEWS_API_URL =
+            "https://news.nataliespiva.us/api/stories";
+
     public static class Config {
-        public String provider = PROVIDER_RSS;
+        public String provider = PROVIDER_NEWS;
         public String minifluxUrl = "";
         public String minifluxToken = "";
         public List<String> rssUrls = new ArrayList<>();
         public int refreshMinutes = 60;
 
         public boolean isConfigured() {
+            if (PROVIDER_NEWS.equals(provider)) {
+                // Built in: the aggregator needs no address, account
+                // or key, so this provider is always ready (issue #11).
+                return true;
+            }
             if (PROVIDER_MINIFLUX.equals(provider)) {
                 return !minifluxUrl.isEmpty() && !minifluxToken.isEmpty();
             }
@@ -62,7 +86,7 @@ public class FeedClient {
     public static Config readConfig(Context context) {
         SharedPreferences prefs = LauncherPrefs.getPrefs(context);
         Config c = new Config();
-        c.provider = prefs.getString(FeedOverlayManager.PREF_PROVIDER, PROVIDER_RSS);
+        c.provider = prefs.getString(FeedOverlayManager.PREF_PROVIDER, PROVIDER_NEWS);
         c.minifluxUrl = prefs.getString(FeedOverlayManager.PREF_MINIFLUX_URL, "").trim();
         c.minifluxToken = prefs.getString(FeedOverlayManager.PREF_MINIFLUX_TOKEN, "").trim();
         String raw = prefs.getString(FeedOverlayManager.PREF_RSS_URLS, "");
@@ -81,14 +105,37 @@ public class FeedClient {
         if (c.refreshMinutes < 5) {
             c.refreshMinutes = 5;
         }
+        migrateDefaultProvider(prefs, c);
         return c;
+    }
+
+    /**
+     * Issue #11 one-time migration. In 1.4-1.6 the provider preference
+     * defaulted to "rss", and that default could be persisted for users
+     * who never chose a provider at all. An "rss" value with no feed
+     * addresses is not a working setup -- nothing was ever fetched with
+     * it -- so it moves to the new default, Acreetion News. A stored
+     * "rss" WITH addresses, and any Miniflux value, are real choices
+     * and are left exactly as they are.
+     */
+    private static void migrateDefaultProvider(SharedPreferences prefs, Config c) {
+        if (prefs.getBoolean(FeedOverlayManager.PREF_PROVIDER_MIGRATED, false)) {
+            return;
+        }
+        SharedPreferences.Editor edit = prefs.edit()
+                .putBoolean(FeedOverlayManager.PREF_PROVIDER_MIGRATED, true);
+        if (PROVIDER_RSS.equals(c.provider) && c.rssUrls.isEmpty()) {
+            c.provider = PROVIDER_NEWS;
+            edit.putString(FeedOverlayManager.PREF_PROVIDER, PROVIDER_NEWS);
+        }
+        edit.apply();
     }
 
     private static HttpURLConnection open(String url) throws Exception {
         HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
         conn.setConnectTimeout(10000);
         conn.setReadTimeout(15000);
-        conn.setRequestProperty("User-Agent", "AcreetionLauncher/1.3 (feed panel)");
+        conn.setRequestProperty("User-Agent", "AcreetionLauncher/1.7 (feed panel)");
         return conn;
     }
 
@@ -101,7 +148,9 @@ public class FeedClient {
     /** Fetch fresh items per the config. Blocking -- call off the main thread. */
     public static List<FeedItem> fetch(Config config) throws Exception {
         List<FeedItem> items;
-        if (PROVIDER_MINIFLUX.equals(config.provider)) {
+        if (PROVIDER_NEWS.equals(config.provider)) {
+            items = fetchNews();
+        } else if (PROVIDER_MINIFLUX.equals(config.provider)) {
             items = fetchMiniflux(config);
         } else {
             items = new ArrayList<>();
@@ -128,6 +177,43 @@ public class FeedClient {
         });
         if (items.size() > 50) {
             items = items.subList(0, 50);
+        }
+        return items;
+    }
+
+    /**
+     * Acreetion News (issue #11): one GET to our own aggregator, which
+     * has already gathered and normalized the stories server-side.
+     * Response shape: {"generatedAt": "...", "stories": [{"title",
+     * "source", "url", "image", "published", "summary"}, ...]}.
+     */
+    private static List<FeedItem> fetchNews() throws Exception {
+        HttpURLConnection conn = open(NEWS_API_URL);
+        conn.setRequestProperty("Accept", "application/json");
+        int code = conn.getResponseCode();
+        if (code < 200 || code >= 300) {
+            throw new Exception("Acreetion News answered HTTP " + code
+                    + " -- try again in a bit, or switch provider in Settings.");
+        }
+        String body;
+        try (InputStream in = conn.getInputStream()) {
+            body = readAll(in);
+        }
+        List<FeedItem> items = new ArrayList<>();
+        JSONObject root = new JSONObject(body);
+        JSONArray stories = root.optJSONArray("stories");
+        if (stories == null) {
+            return items;
+        }
+        for (int i = 0; i < stories.length(); i++) {
+            JSONObject s = stories.getJSONObject(i);
+            items.add(new FeedItem(
+                    s.optString("title", ""),
+                    s.optString("source", ""),
+                    s.optString("url", ""),
+                    parseIso(s.optString("published", "")),
+                    s.optString("summary", ""),
+                    s.isNull("image") ? "" : s.optString("image", "")));
         }
         return items;
     }

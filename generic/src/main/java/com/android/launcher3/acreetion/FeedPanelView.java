@@ -5,15 +5,19 @@
  *
  * HOW IT WORKS (the same explanation is in Settings and on the
  * download page -- no unexplained magic):
- * Your stories come from a feed reader you control. Either you run
- * (or have an account on) a Miniflux server -- open source, Apache-2.0
- * -- and this launcher asks it for your unread articles, or you give
- * the launcher RSS feed addresses and it asks those websites directly.
- * Requests go only to your Miniflux instance and, in RSS mode, to the
- * feed sites themselves. Your API key and feed list stay in this app's
- * private storage on the phone. The last batch of stories is cached on
- * the phone so the panel still shows them with no connection. Google
- * plays no part in any of it.
+ * Pick a provider in Settings. The default is Acreetion News, our own
+ * aggregator at news.nataliespiva.us: it gathers public RSS feeds on
+ * the server and this panel asks it for the latest stories, so the
+ * feed works with no setup at all. Or use a feed reader you control:
+ * run (or have an account on) a Miniflux server -- open source,
+ * Apache-2.0 -- and this launcher asks it for your unread articles;
+ * or give the launcher RSS feed addresses and it asks those websites
+ * directly. With Acreetion News the requests go only to
+ * news.nataliespiva.us; in Miniflux mode only to your instance; in RSS
+ * mode only to the feed sites themselves. Your API key and feed list
+ * stay in this app's private storage on the phone. The last batch of
+ * stories is cached on the phone so the panel still shows them with
+ * no connection. Google plays no part in any of it.
  *
  * States are honest: feed off -> an off card saying the feed lives
  * here and how to turn it on, and nothing is fetched (issue #8: the
@@ -152,8 +156,15 @@ public class FeedPanelView extends FrameLayout {
             renderSetup();
             return;
         }
+        // A cache written by a different provider is not this
+        // provider's saved batch (issue #11): show it while fetching,
+        // but always fetch fresh rather than trusting its age.
+        boolean providerChanged = !cached.items.isEmpty()
+                && !cached.provider.isEmpty()
+                && !cached.provider.equals(config.provider);
         long ageMs = System.currentTimeMillis() - cached.fetchedAtMs;
-        if (cached.items.isEmpty() || ageMs > config.refreshMinutes * 60000L) {
+        if (cached.items.isEmpty() || providerChanged
+                || ageMs > config.refreshMinutes * 60000L) {
             refresh(false);
         }
     }
@@ -191,18 +202,17 @@ public class FeedPanelView extends FrameLayout {
         sExecutor.execute(() -> {
             try {
                 List<FeedItem> items = FeedClient.fetch(config);
-                FeedCache.save(getContext(), items);
+                FeedCache.save(getContext(), items, config.provider);
                 post(() -> {
                     mFetchInFlight = false;
                     if (items.isEmpty()) {
-                        renderMessage("No unread stories right now. "
-                                + "New ones will appear here after your feeds update.");
+                        renderMessage("No stories right now. "
+                                + "New ones will appear here after the sources update.");
                     } else {
                         renderItems(items);
                     }
                     mStatus.setText("Updated just now from "
-                            + (FeedClient.PROVIDER_MINIFLUX.equals(config.provider)
-                                    ? "your Miniflux server" : "your RSS feeds"));
+                            + providerLabel(config.provider));
                 });
             } catch (Exception e) {
                 post(() -> {
@@ -215,6 +225,16 @@ public class FeedPanelView extends FrameLayout {
                 });
             }
         });
+    }
+
+    private static String providerLabel(String provider) {
+        if (FeedClient.PROVIDER_NEWS.equals(provider)) {
+            return "Acreetion News";
+        }
+        if (FeedClient.PROVIDER_MINIFLUX.equals(provider)) {
+            return "your Miniflux server";
+        }
+        return "your RSS feeds";
     }
 
     private void renderError(String message) {
@@ -271,12 +291,14 @@ public class FeedPanelView extends FrameLayout {
                 + "your feed panel, the Google-free version of the "
                 + "Discover screen. While the feed is off, this panel "
                 + "fetches nothing and nothing leaves the phone.\n\n"
-                + "Turn it on and it fills with stories from a feed "
-                + "reader you control: a Miniflux server (open source, "
-                + "you can run your own), or RSS feed addresses the "
-                + "launcher fetches directly. Requests go only to your "
-                + "Miniflux instance, or to the feed sites themselves. "
-                + "Google plays no part in it.");
+                + "Turn it on and it fills with stories. The built-in "
+                + "source is Acreetion News, our own aggregator: it "
+                + "gathers public news feeds on our server, so there is "
+                + "nothing to set up. In Settings you can switch to a "
+                + "feed reader you control instead -- a Miniflux server "
+                + "(open source, you can run your own), or RSS feed "
+                + "addresses the launcher fetches directly. Google "
+                + "plays no part in any of it.");
         mList.addView(card);
         Button enable = new Button(getContext());
         enable.setText("Turn on the feed");
@@ -387,7 +409,7 @@ public class FeedPanelView extends FrameLayout {
                 HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
                 conn.setConnectTimeout(8000);
                 conn.setReadTimeout(10000);
-                conn.setRequestProperty("User-Agent", "AcreetionLauncher/1.5 (feed panel)");
+                conn.setRequestProperty("User-Agent", "AcreetionLauncher/1.7 (feed panel)");
                 try (InputStream in = conn.getInputStream()) {
                     Bitmap bmp = BitmapFactory.decodeStream(in);
                     if (bmp != null) {

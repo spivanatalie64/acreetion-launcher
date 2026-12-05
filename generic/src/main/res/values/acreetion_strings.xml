@@ -20,14 +20,16 @@
     <!-- Feed panel (issue #4) -->
     <string name="acreetion_feed_title">Feed panel</string>
     <string name="acreetion_feed_category_title">Feed</string>
-    <string name="acreetion_feed_summary">The feed on the screen left of home -- swipe right from your first home screen to open it. Off by default: nothing is fetched until you turn this on and choose a provider below.</string>
+    <string name="acreetion_feed_summary">The feed on the screen left of home -- swipe right from your first home screen to open it. Off by default: nothing is fetched until you turn this on. The built-in provider, Acreetion News, needs no setup; you can switch to your own Miniflux server or your own RSS list below.</string>
     <string name="acreetion_feed_provider_title">Feed provider</string>
-    <string name="acreetion_feed_provider_summary">Miniflux uses a feed-reader server you control. Direct RSS fetches the feeds you list, straight from those sites, with no server account.</string>
+    <string name="acreetion_feed_provider_summary">Acreetion News is our own aggregator -- it gathers public news feeds on our server, so the panel just works. Miniflux uses a feed-reader server you control. Direct RSS fetches the feeds you list, straight from those sites, with no server account.</string>
     <string-array name="acreetion_feed_provider_entries">
+        <item>Acreetion News (built in -- no setup)</item>
         <item>Miniflux (your own server)</item>
         <item>Direct RSS / Atom feeds</item>
     </string-array>
     <string-array name="acreetion_feed_provider_values">
+        <item>news</item>
         <item>miniflux</item>
         <item>rss</item>
     </string-array>
@@ -40,7 +42,7 @@
     <string name="acreetion_feed_refresh_title">Refresh interval (minutes)</string>
     <string name="acreetion_feed_refresh_summary">How old the saved stories can get before the panel fetches new ones when you open it. Minimum 5.</string>
     <string name="acreetion_feed_how_title">How the feed works</string>
-    <string name="acreetion_feed_how_summary">Your stories come from a feed reader you control. In Miniflux mode the launcher asks your Miniflux server for your unread articles, using your API key. In Direct RSS mode it asks the feed websites you listed, directly. Requests go only to your Miniflux instance and, in RSS mode, to the feed sites themselves -- nowhere else. Your API key and feed list stay in this app\'s private storage on the phone. The last batch of stories is saved on the phone so the panel still shows them with no connection. This is why the launcher now has the INTERNET permission: it exists only for this panel, and the panel is off until you set it up. Google plays no part in any of it.</string>
+    <string name="acreetion_feed_how_summary">Where your stories come from depends on the provider above. Acreetion News (the default) is our own news aggregator at news.nataliespiva.us -- a public AcreetionOS project service, like our app store repo, not anyone\'s personal server. It gathers a set of public RSS feeds (BBC, NPR, The Guardian and others) on the server about every 30 minutes; with this provider the launcher talks to news.nataliespiva.us and nowhere else for stories. In Miniflux mode the launcher asks your Miniflux server for your unread articles, using your API key. In Direct RSS mode it asks the feed websites you listed, directly. Switching providers changes where stories come from. Your API key and feed list stay in this app\'s private storage on the phone. The last batch of stories is saved on the phone so the panel still shows them with no connection. This is why the launcher has the INTERNET permission: it exists only for this panel, and the panel is off until you turn it on. Google plays no part in any of it.</string>
 
     <!-- Search (issue #9) -->
     <string name="acreetion_search_category_title">Search</string>

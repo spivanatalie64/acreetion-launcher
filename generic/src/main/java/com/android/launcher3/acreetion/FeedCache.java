@@ -1,10 +1,15 @@
 /*
- * Acreetion Launcher -- feed panel (generic variant, issue #4).
+ * Acreetion Launcher -- feed panel (generic variant, issues #4, #11).
  *
  * On-device cache of the last fetched feed items, in the app's private
  * files directory. This is what lets the panel show the previous batch
  * of stories with no connection, and it is the ONLY place feed content
  * is stored. Nothing in here ever leaves the phone.
+ *
+ * The cache records which provider produced it (issue #11): after the
+ * user switches providers, the panel must not present the old
+ * provider's stories as the new provider's saved batch, so a provider
+ * mismatch forces a fresh fetch instead.
  */
 package com.android.launcher3.acreetion;
 
@@ -30,17 +35,20 @@ public class FeedCache {
     public static class Cached {
         public final List<FeedItem> items;
         public final long fetchedAtMs;
+        public final String provider;
 
-        Cached(List<FeedItem> items, long fetchedAtMs) {
+        Cached(List<FeedItem> items, long fetchedAtMs, String provider) {
             this.items = items;
             this.fetchedAtMs = fetchedAtMs;
+            this.provider = provider == null ? "" : provider;
         }
     }
 
-    public static void save(Context context, List<FeedItem> items) {
+    public static void save(Context context, List<FeedItem> items, String provider) {
         try {
             JSONObject root = new JSONObject();
             root.put("fetchedAt", System.currentTimeMillis());
+            root.put("provider", provider == null ? "" : provider);
             JSONArray arr = new JSONArray();
             int n = Math.min(items.size(), MAX_ITEMS);
             for (int i = 0; i < n; i++) {
@@ -60,13 +68,13 @@ public class FeedCache {
     public static Cached load(Context context) {
         File f = new File(context.getFilesDir(), CACHE_FILE);
         if (!f.exists()) {
-            return new Cached(new ArrayList<>(), 0L);
+            return new Cached(new ArrayList<>(), 0L, "");
         }
         try (FileInputStream in = new FileInputStream(f)) {
             byte[] buf = new byte[(int) f.length()];
             int read = in.read(buf);
             if (read <= 0) {
-                return new Cached(new ArrayList<>(), 0L);
+                return new Cached(new ArrayList<>(), 0L, "");
             }
             JSONObject root = new JSONObject(new String(buf, 0, read, StandardCharsets.UTF_8));
             JSONArray arr = root.optJSONArray("items");
@@ -76,9 +84,10 @@ public class FeedCache {
                     items.add(FeedItem.fromJson(arr.getJSONObject(i)));
                 }
             }
-            return new Cached(items, root.optLong("fetchedAt", 0L));
+            return new Cached(items, root.optLong("fetchedAt", 0L),
+                    root.optString("provider", ""));
         } catch (Exception e) {
-            return new Cached(new ArrayList<>(), 0L);
+            return new Cached(new ArrayList<>(), 0L, "");
         }
     }
 }

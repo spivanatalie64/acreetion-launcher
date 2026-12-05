@@ -80,3 +80,32 @@ endpoints. Every public claim of "no INTERNET permission" was updated
 in the same release (download page, F-Droid description). Cleartext
 HTTP is blocked by the platform default at targetSdk 35, so providers
 and feeds must be HTTPS.
+
+## Update -- issue #11 (1.7-generic): Acreetion News becomes the default provider
+
+The provider list gains a third entry, and it becomes the default:
+**Acreetion News**, our own aggregator at https://news.nataliespiva.us
+(`GET /api/stories`). The aggregator gathers a curated set of public
+RSS feeds server-side (BBC World, NPR, The Guardian, Al Jazeera, DW,
+Ars Technica, The Verge, Hacker News, ScienceDaily, NASA) about every
+30 minutes and serves normalized JSON. It is a public AcreetionOS
+project service -- the same standing as the F-Droid repo -- not a
+personal server, and it needs no account or key, so the feed now works
+on the first swipe with no setup. Miniflux and Direct RSS remain as
+alternatives in the same provider list, unchanged.
+
+With Acreetion News selected, story fetches go to
+news.nataliespiva.us and nowhere else (thumbnails still load from the
+publishers own image hosts, as in every mode). Settings copy ("How the
+feed works") says exactly this, including that switching providers
+changes where stories come from.
+
+Migration: 1.4-1.6 defaulted the provider preference to "rss", a value
+that could be persisted for users who never chose a provider. An "rss"
+value with no feed addresses was never a working setup, so on first
+run of 1.7 it moves to the new default; an "rss" value WITH addresses
+and any Miniflux value are real choices and are untouched
+(FeedClient.migrateDefaultProvider). The on-device cache now records
+which provider produced it, so a provider switch never presents the
+old providers stories as the new providers saved batch -- a mismatch
+forces a fresh fetch.
